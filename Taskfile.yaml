@@ -1,0 +1,17 @@
+version: "3"
+
+tasks:
+  build:
+    desc: Build the binary into ./bin
+    cmds:
+      - go build -o bin/rex-mcp ./cmd/rex-mcp
+
+  test:
+    desc: Run the tests with the race detector
+    cmds:
+      - go test -race -count=1 ./...
+
+  lint:
+    desc: Run golangci-lint
+    cmds:
+      - golangci-lint run ./...

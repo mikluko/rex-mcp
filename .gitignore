@@ -1,0 +1,7 @@
+.*
+!.gitignore
+!.forgejo
+!.golangci.yaml
+/rex-mcp
+/bin/
+/tmp/

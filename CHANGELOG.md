@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- An MCP server over standard input and output offers the methods of a Rex server as tools.
+- The tools follow the method catalog of the connected Rex server, including after that server restarts.
+- The `-access` flag limits the tools to `read-only`, `drive` or `admin`.
+- The `-server` flag and `REX_SERVER` name a Rex server by its `unix://`, `http://` or `https://` address.
+- The `terminal_capture` tool returns the last lines of a terminal.
