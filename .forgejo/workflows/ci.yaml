@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
 
 jobs:
   test:
@@ -11,6 +16,7 @@ jobs:
     steps:
       - uses: https://github.com/actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: https://github.com/actions/setup-go@v7
         with:
@@ -24,6 +30,7 @@ jobs:
     steps:
       - uses: https://github.com/actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: https://github.com/actions/setup-go@v7
         with:
@@ -33,11 +40,12 @@ jobs:
           version: v2.15.0
 
   changelog:
-    runs-on: ubuntu-latest
+    runs-on: nixos
     steps:
       # The changelog is compared against the tags, which a shallow checkout lacks.
       - uses: https://github.com/actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 0
           persist-credentials: false
       - uses: https://sarak.sh/mikluko/changelog/actions/validate@v2
@@ -52,5 +60,6 @@ jobs:
     steps:
       - uses: https://github.com/actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
       - run: nix flake check --print-build-logs

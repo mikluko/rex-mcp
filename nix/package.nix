@@ -2,7 +2,7 @@
 { lib, buildGo127Module }:
 buildGo127Module {
   pname = "rex-mcp";
-  version = "0-unstable";
+  version = lib.fileContents ../VERSION;
 
   src = lib.fileset.toSource {
     root = ../.;

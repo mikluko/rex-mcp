@@ -1,0 +1,90 @@
+name: Release
+
+# A dispatch from main releases what [Unreleased] in CHANGELOG.md holds: it
+# dates the entry, writes VERSION, pushes that commit to main, checks it and
+# creates the release, which cuts the tag.
+#
+# A run that fails after pushing the release commit leaves a dated entry no
+# tag names; dispatching again releases that commit.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: nixos
+    outputs:
+      version: ${{ steps.release.outputs.version || steps.main.outputs.version }}
+      notes: ${{ steps.release.outputs.notes || steps.main.outputs.notes }}
+      sha: ${{ steps.commit.outputs.sha || github.sha }}
+    steps:
+      - name: Refuse a branch other than main
+        if: github.ref != 'refs/heads/main'
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          echo "::error::a release is cut from main, not $REF"
+          exit 1
+      - uses: https://github.com/actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: main
+        uses: https://sarak.sh/mikluko/changelog/actions/validate@v2
+        with:
+          fragments: ""
+      - id: release
+        if: steps.main.outputs.due != 'true'
+        uses: https://sarak.sh/mikluko/changelog/actions/release@v2
+        with:
+          fragments: ""
+      - name: Write VERSION
+        if: steps.release.outcome == 'success'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: printf '%s\n' "$VERSION" >VERSION
+      - id: dated
+        if: steps.release.outcome == 'success'
+        uses: https://sarak.sh/mikluko/changelog/actions/validate@v2
+        with:
+          fragments: ""
+      # A push refused because main moved since the checkout publishes nothing;
+      # dispatching again starts from the new main.
+      - id: commit
+        name: Commit the release to main
+        if: steps.dated.outcome == 'success'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR@noreply.sarak.sh"
+          git add CHANGELOG.md VERSION
+          git commit -m "release: $VERSION"
+          git push origin HEAD:refs/heads/main
+          echo "sha=$(git rev-parse HEAD)" >>"$GITHUB_OUTPUT"
+
+  ci:
+    needs: prepare
+    uses: ./.forgejo/workflows/ci.yaml
+    with:
+      ref: ${{ needs.prepare.outputs.sha }}
+
+  tag:
+    needs: [prepare, ci]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the release and its tag
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          SHA: ${{ needs.prepare.outputs.sha }}
+          NOTES: ${{ needs.prepare.outputs.notes }}
+        run: |
+          jq -n --arg tag "v$VERSION" --arg sha "$SHA" --arg body "$NOTES" \
+            '{tag_name: $tag, target_commitish: $sha, name: $tag, body: $body}' |
+            curl --fail-with-body -sS -o /dev/null -X POST \
+              -H "Authorization: token $TOKEN" -H 'Content-Type: application/json' -d @- \
+              "$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/releases"
