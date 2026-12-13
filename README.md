@@ -42,6 +42,30 @@ Rex server identifies the caller by its Unix user or its Tailscale identity.
 A method that a newer Rex adds appears by itself under `drive`, or under `admin` when Rex accepts it only over its
 local socket. Under `read-only` it stays hidden until rex-mcp knows it.
 
+## Serve remote clients over HTTP
+
+With `-listen`, rex-mcp serves MCP over HTTP, and an OpenID Connect provider decides who the caller is:
+
+```sh
+rex-mcp -listen 127.0.0.1:8080 \
+  -resource https://rex.example.com/mcp \
+  -issuer https://id.example.com \
+  -allow-subject 6f1c0a52-0000-4000-8000-000000000000
+```
+
+- `-resource` is the public URL clients connect to. rex-mcp speaks plain HTTP, so put a reverse proxy with TLS in front
+  of it that passes that path and `/.well-known/oauth-protected-resource/mcp`, the same path under the well-known prefix.
+- `-issuer` must issue access tokens that are JWTs and carry the resource URL in `aud`. Clients register with the issuer,
+  not with rex-mcp.
+- `-allow-subject` is the `sub` of a user to let in, and can be repeated. Everyone else the issuer knows gets a 403, and
+  their `sub` is logged.
+
+Everyone let in shares one Rex server and one `-access` level.
+
+rex-mcp checks the user and the audience of a token, not the client that brought it: any client the issuer lets request
+this resource for an allowed user gets the same access. Disabling a user at the issuer takes effect when their access
+token expires; to cut them off at once, restart rex-mcp without their `-allow-subject`.
+
 ## Develop
 
 ```sh
