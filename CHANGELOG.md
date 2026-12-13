@@ -14,4 +14,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `-access` flag limits the tools to `read-only`, `drive` or `admin`.
 - The `-server` flag and `REX_SERVER` name a Rex server by its `unix://`, `http://` or `https://` address.
 - The `-listen` flag serves MCP over HTTP to the users named by `-allow-subject`, who sign in with an OpenID Connect provider.
+- The flake provides the package and `nixosModules.default`, which runs the HTTP mode as a service.
 - The `terminal_capture` tool returns the last lines of a terminal.

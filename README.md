@@ -66,6 +66,22 @@ rex-mcp checks the user and the audience of a token, not the client that brought
 this resource for an allowed user gets the same access. Disabling a user at the issuer takes effect when their access
 token expires; to cut them off at once, restart rex-mcp without their `-allow-subject`.
 
+### On NixOS
+
+The flake's `nixosModules.default` runs this as a service. `server` is the socket of the Rex server that `user` runs:
+
+```nix
+services.rex-mcp = {
+  enable = true;
+  user = "alice";
+  server = "unix:///run/user/1000/rex/server.sock";
+  access = "drive";
+  resource = "https://rex.example.com/mcp";
+  issuer = "https://id.example.com";
+  allowSubjects = [ "6f1c0a52-0000-4000-8000-000000000000" ];
+};
+```
+
 ## Develop
 
 ```sh

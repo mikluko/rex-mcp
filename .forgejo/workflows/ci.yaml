@@ -44,3 +44,13 @@ jobs:
         with:
           fragments: ""
           warn: missing-fragment
+
+  # The package with its vendorHash, which goes stale with go.sum, and the
+  # NixOS module.
+  nix:
+    runs-on: nixos
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: nix flake check --print-build-logs
