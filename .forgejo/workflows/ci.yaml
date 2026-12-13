@@ -46,7 +46,7 @@ jobs:
           warn: missing-fragment
 
   # The package with its vendorHash, which goes stale with go.sum, and the
-  # NixOS module.
+  # home-manager module.
   nix:
     runs-on: nixos
     steps:

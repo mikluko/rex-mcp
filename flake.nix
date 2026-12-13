@@ -21,7 +21,7 @@
         default = pkgs.callPackage ./nix/package.nix { };
       });
 
-      nixosModules.default = import ./nix/module.nix self;
+      homeModules.default = import ./nix/home.nix self;
 
       checks = forSystems (
         pkgs:
@@ -29,7 +29,7 @@
           package = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
         }
         // lib.optionalAttrs pkgs.stdenv.isLinux {
-          module = import ./nix/module-check.nix { inherit self nixpkgs pkgs; };
+          home = import ./nix/home-check.nix { inherit self pkgs; };
         }
       );
 
