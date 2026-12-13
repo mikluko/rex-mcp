@@ -89,3 +89,7 @@ task build  # into ./bin
 task test
 task lint
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

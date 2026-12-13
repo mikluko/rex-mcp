@@ -145,7 +145,13 @@ func findEndpoint(ctx context.Context, addr string) (rex.Endpoint, error) {
 	return rex.ParseEndpoint(addr)
 }
 
+// version is set by the Nix build, whose build info names no module version.
+var version string
+
 func buildVersion() string {
+	if version != "" {
+		return version
+	}
 	info, ok := debug.ReadBuildInfo()
 	if !ok {
 		return "unknown"

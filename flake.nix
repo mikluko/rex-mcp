@@ -27,6 +27,7 @@
         pkgs:
         {
           package = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+          version = self.packages.${pkgs.stdenv.hostPlatform.system}.default.tests.version;
         }
         // lib.optionalAttrs pkgs.stdenv.isLinux {
           home = import ./nix/home-check.nix { inherit self pkgs; };
